@@ -1,0 +1,141 @@
+/* Configuración general */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #171329, #28234f, #43294d);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+/* Contenedor del formulario */
+
+.contenedor {
+    width: 100%;
+    max-width: 420px;
+    background: #1c192b;
+    padding: 35px;
+    border-radius: 20px;
+    color: white;
+    box-shadow: 0 10px 40px #00000050;
+    border: 1px solid #ffffff20;
+}
+
+/* Títulos */
+
+h1 {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* Etiquetas */
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* Campos de texto */
+
+input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 18px;
+    background: #292539;
+    border: 1px solid #504864;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 8px #a78bfa50;
+}
+
+/* Botones */
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #8b5cf6, #60a5fa, #ec83be);
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+/* Botón bloqueado */
+
+button:disabled {
+    background: #555;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* Enlaces */
+
+a {
+    color: #a78bfa;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+form > p {
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Requisitos de contraseña */
+
+.requisitos {
+    background: #ffffff08;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+}
+
+.requisitos p {
+    font-size: 13px;
+    margin: 8px 0;
+    color: #ff7777;
+}
+
+/* Requisito cumplido */
+
+.requisitos .correcto {
+    color: #4ade80;
+}
+
+/* Mensajes de error */
+
+#mensajeLogin,
+#mensajeRegistro {
+    color: #ff7777;
+    font-size: 14px;
+}
+
+/* Mensajes correctos */
+
+#mensajeLogin.exito,
+#mensajeRegistro.exito {
+    color: #4ade80;
+}

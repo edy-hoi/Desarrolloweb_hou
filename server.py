@@ -40,6 +40,11 @@ datos = {
 }
 
 archivos = {
+        "/acceso.html": ("acceso.html", "text/html; charset=utf-8"),
+    "/registro.html": ("registro.html", "text/html; charset=utf-8"),
+    "/acceso.css": ("acceso.css", "text/css; charset=utf-8"),
+    "/acceso.js": ("acceso.js", "application/javascript; charset=utf-8"),
+    #------------#
     "/": ("index.html", "text/html; charset=utf-8"),
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/front.css": ("front.css", "text/css; charset=utf-8"),

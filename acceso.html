@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar sesión</title>
+    <link rel="stylesheet" href="acceso.css">
+</head>
+<body>
+
+    <div class="contenedor">
+
+        <form id="login">
+
+            <h1>Iniciar sesión</h1>
+
+            <label for="usuarioLogin">Correo o nombre de usuario</label>
+            <input type="text" id="usuarioLogin"
+                   placeholder="Correo o usuario"
+                   autocomplete="username" required>
+
+            <label for="claveLogin">Contraseña</label>
+            <input type="password" id="claveLogin"
+                   placeholder="Contraseña"
+                   autocomplete="current-password" required>
+
+            <p id="mensajeLogin" aria-live="polite"></p>
+
+            <button type="submit" id="botonLogin">
+                Iniciar sesión
+            </button>
+
+            <p>
+                ¿No tienes una cuenta?
+                <a href="registro.html">Regístrate</a>
+            </p>
+
+        </form>
+
+    </div>
+
+    <script src="acceso.js"></script>
+
+</body>
+</html>
