@@ -14,15 +14,17 @@
         <a href="#inicio">Idiomas y tu futuro</a>
         <div class="botones-acceso">
 
-    <a href="acceso.html" class="boton-iniciar">
-        Iniciar sesión
-    </a>
+            <a id="enlace-login" href="acceso.html" class="boton-iniciar">
+                Iniciar sesión
+            </a>
 
-    <a href="registro.html" class="boton-registro">
-        Registrarse
-    </a>
+            <a id="enlace-registro" href="registro.html" class="boton-registro">
+                Registrarse
+            </a>
 
-</div>
+            <span id="usuario-sesion" hidden></span>
+            <button id="boton-logout" type="button" hidden>Cerrar sesión</button>
+        </div>
 
     <div class="pagina" id="inicio">
         <aside class="lateral" aria-label="Sección actual">
@@ -103,6 +105,7 @@
                         </form>
 
                         <p id="estado" role="status"></p>
+                        <p id="estado-autenticacion" role="status" hidden></p>
 
                         <h3>Sugerencias guardadas</h3>
                         <p id="sin-sugerencias" hidden>Todavía no hay sugerencias guardadas.</p>
