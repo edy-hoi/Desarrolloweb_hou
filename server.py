@@ -230,6 +230,12 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
         # Cabeceras de seguridad
     def end_headers(self):
         self.send_header("X-Frame-Options", "DENY")
+        self.send_header(
+            "Content-Security-Policy",
+            "default-src 'self'; base-uri 'self'; object-src 'none'; "
+            "frame-ancestors 'none'; form-action 'self'; script-src 'self'; "
+            "style-src 'self'; img-src 'self'; connect-src 'self'"
+        )
 
         self.send_header(
             "Referrer-Policy",
@@ -247,6 +253,34 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
         )
 
         super().end_headers()
+
+    def registrar_auditoria(self, evento, estado):
+        ruta = urlsplit(self.path).path
+        rutas_conocidas = {
+            "/api/auth/login",
+            "/api/auth/register",
+            "/api/auth/logout",
+            "/api/auth/session",
+            "/api/idiomas"
+        }
+
+        if ruta in rutas_conocidas:
+            ruta_segura = ruta
+        elif re.fullmatch(r"/api/idiomas/[1-9][0-9]{0,18}", ruta):
+            ruta_segura = "/api/idiomas/:id"
+        else:
+            ruta_segura = "/other"
+
+        metodo = self.command if self.command in {
+            "GET", "HEAD", "POST", "PATCH", "DELETE"
+        } else "OTHER"
+        self.log_message(
+            "SECURITY event=%s status=%d method=%s route=%s",
+            evento,
+            estado,
+            metodo,
+            ruta_segura
+        )
 
     def enviar(self, codigo, contenido, tipo, cabeceras=None):
         self.send_response(codigo)
@@ -306,6 +340,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             or partes.query
             or partes.fragment
         ):
+            self.registrar_auditoria("access_denied", 403)
             self.enviar_json(403, {"error": "Origen de solicitud no permitido."})
             return False
 
@@ -349,6 +384,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
     def verificar_usuario(self):
         token = self.leer_token_sesion()
         if not token:
+            self.registrar_auditoria("access_denied", 401)
             self.enviar_json(401, {"error": "Inicia sesión para realizar esta operación."})
             return None
 
@@ -356,6 +392,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             usuario = solicitar_supabase_auth("user", token=token)
         except HTTPError as error:
             if error.code in (400, 401, 403):
+                self.registrar_auditoria("access_denied", 401)
                 error.close()
                 self.enviar_json(
                     401,
@@ -384,6 +421,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             )
             or not confirmado
         ):
+            self.registrar_auditoria("access_denied", 401)
             self.enviar_json(
                 401,
                 {"error": "La sesión no es válida. Inicia sesión de nuevo."},
@@ -413,6 +451,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             or not isinstance(username, str)
             or not 1 <= len(username.strip()) <= 40
         ):
+            self.registrar_auditoria("registration_rejected", 400)
             self.enviar_json(400, {
                 "error": "Revisa el correo, nombre y los requisitos de contraseña."
             })
@@ -459,6 +498,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             or not password
             or len(password) > 1024
         ):
+            self.registrar_auditoria("auth_failure", 401)
             self.enviar_json(401, {"error": "Correo o contraseña incorrectos."})
             return
 
@@ -469,6 +509,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
                 estado and time.monotonic() < estado["bloqueado_hasta"]
             )
         if bloqueado:
+            self.registrar_auditoria("login_rate_limited", 429)
             self.enviar_json(429, {"error": "Demasiados intentos. Intenta de nuevo en 5 minutos."})
             return
 
@@ -481,7 +522,10 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
         except HTTPError as error:
             if error.code in (400, 401, 403):
                 error.close()
-                if validar_intento_login(clave_intento):
+                debe_bloquear = validar_intento_login(clave_intento)
+                self.registrar_auditoria("auth_failure", 401)
+                if debe_bloquear:
+                    self.registrar_auditoria("login_rate_limited", 429)
                     self.enviar_json(429, {
                         "error": "Demasiados intentos. Intenta de nuevo en 5 minutos."
                     })
@@ -497,6 +541,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
         token = sesion.get("access_token") if isinstance(sesion, dict) else None
         if not validar_token(token):
             validar_intento_login(clave_intento)
+            self.registrar_auditoria("auth_failure", 401)
             self.enviar_json(401, {"error": "Correo o contraseña incorrectos."})
             return
 
@@ -506,6 +551,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             if error.code in (400, 401, 403):
                 error.close()
                 validar_intento_login(clave_intento)
+                self.registrar_auditoria("auth_failure", 401)
                 self.enviar_json(401, {"error": "Correo o contraseña incorrectos."})
                 return
             self.error_supabase(error)
@@ -519,6 +565,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             and (usuario.get("email_confirmed_at") or usuario.get("confirmed_at"))
         ):
             validar_intento_login(clave_intento)
+            self.registrar_auditoria("auth_failure", 401)
             self.enviar_json(401, {"error": "Correo o contraseña incorrectos."})
             return
 
@@ -628,6 +675,32 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
 
         self.enviar(200, contenido, tipo)
 
+    def do_HEAD(self):
+        class OmitirCuerpo:
+            def __init__(self, salida):
+                self.salida = salida
+                self.cabeceras_enviadas = False
+
+            def write(self, contenido):
+                if not self.cabeceras_enviadas:
+                    self.cabeceras_enviadas = True
+                    return self.salida.write(contenido)
+                return len(contenido)
+
+            def flush(self):
+                self.salida.flush()
+
+        salida_original = self.wfile
+        comando_original = self.command
+        self.wfile = OmitirCuerpo(salida_original)
+        self.command = "GET"
+
+        try:
+            self.do_GET()
+        finally:
+            self.wfile = salida_original
+            self.command = comando_original
+
     # Insertar una sugerencia
     def do_POST(self):
 
@@ -656,6 +729,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
 
         sesion = self.verificar_usuario()
         if sesion is None:
+            self.registrar_auditoria("unauthorized_operation", 401)
             return
         usuario, token = sesion
 
@@ -680,6 +754,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
 
         sesion = self.verificar_usuario()
         if sesion is None:
+            self.registrar_auditoria("unauthorized_operation", 401)
             return
         usuario, token = sesion
 
@@ -698,6 +773,7 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
 
         sesion = self.verificar_usuario()
         if sesion is None:
+            self.registrar_auditoria("unauthorized_operation", 401)
             return
         usuario, token = sesion
 
@@ -749,10 +825,18 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
         try:
             filas = consultar_supabase(metodo, filtro, sugerencia, token)
         except (URLError, TimeoutError, ValueError) as error:
+            if (
+                metodo in ("PATCH", "DELETE")
+                and isinstance(error, HTTPError)
+                and error.code in (401, 403)
+            ):
+                self.registrar_auditoria("unauthorized_operation", error.code)
             self.error_supabase(error)
             return
 
         if not filas:
+            if metodo in ("PATCH", "DELETE"):
+                self.registrar_auditoria("unauthorized_operation", 404)
             self.enviar_json(404, {"error": "La sugerencia ya no existe."})
             return
 

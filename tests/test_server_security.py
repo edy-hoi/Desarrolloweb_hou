@@ -111,6 +111,162 @@ class SeguridadApiTests(unittest.TestCase):
                 self.assertIn("error", respuesta)
             consulta.assert_not_called()
 
+    def test_head_matches_get_status_and_headers_without_a_body(self):
+        def enviar(metodo, ruta):
+            request = Request(self.base_url + ruta, method=metodo)
+            try:
+                respuesta = urlopen(request, timeout=3)
+            except HTTPError as error:
+                respuesta = error
+
+            cuerpo = respuesta.read()
+            resultado = (respuesta.status, respuesta.headers, cuerpo)
+            respuesta.close()
+            return resultado
+
+        get_status, get_headers, _ = enviar("GET", "/acceso.html")
+        head_status, head_headers, head_body = enviar("HEAD", "/acceso.html")
+
+        self.assertEqual(head_status, get_status)
+        self.assertEqual(head_headers["Content-Type"], get_headers["Content-Type"])
+        self.assertEqual(head_headers["Content-Length"], get_headers["Content-Length"])
+        self.assertEqual(head_headers["X-Frame-Options"], "DENY")
+        self.assertEqual(head_headers["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(head_body, b"")
+
+        for ruta, expected_status in (
+            ("/no-existe", 404),
+            ("/api/auth/session", 401)
+        ):
+            with self.subTest(ruta=ruta):
+                status, headers, body = enviar("HEAD", ruta)
+                self.assertEqual(status, expected_status)
+                self.assertEqual(headers["X-Frame-Options"], "DENY")
+                self.assertEqual(body, b"")
+
+    def test_content_security_policy_allows_existing_local_assets(self):
+        request = Request(self.base_url + "/", method="GET")
+        with urlopen(request, timeout=3) as respuesta:
+            status = respuesta.status
+            headers = respuesta.headers
+            respuesta.read()
+
+        self.assertEqual(status, 200)
+        csp = headers["Content-Security-Policy"]
+        for directive in (
+            "default-src 'self'",
+            "script-src 'self'",
+            "style-src 'self'",
+            "img-src 'self'",
+            "connect-src 'self'",
+            "object-src 'none'",
+            "frame-ancestors 'none'",
+            "form-action 'self'"
+        ):
+            with self.subTest(directive=directive):
+                self.assertIn(directive, csp)
+        self.assertNotIn("'unsafe-inline'", csp)
+
+    def test_security_audit_logs_denials_without_credentials(self):
+        logs = []
+
+        def capture_log(_handler, formato, *args):
+            logs.append(formato % args)
+
+        email = "not-for-logs@example.test"
+        password = "PasswordNeverLog99!"
+        with patch.object(HandlerSinLogs, "log_message", new=capture_log):
+            login_error = HTTPError(
+                "https://supabase.example/auth",
+                400,
+                "invalid credentials",
+                {},
+                io.BytesIO(b"{}")
+            )
+            with patch.object(
+                server,
+                "solicitar_supabase_auth",
+                side_effect=login_error
+            ):
+                status, _, _ = self.solicitar(
+                    "/api/auth/login",
+                    "POST",
+                    {"email": email, "password": password}
+                )
+            self.assertEqual(status, 401)
+
+            status, _, _ = self.solicitar(
+                "/api/idiomas",
+                "POST",
+                SUGERENCIA
+            )
+            self.assertEqual(status, 401)
+
+            with (
+                patch.object(server, "solicitar_supabase_auth", return_value=USER),
+                patch.object(server, "consultar_supabase", return_value=[])
+            ):
+                status, _, _ = self.solicitar(
+                    "/api/idiomas/99",
+                    "DELETE",
+                    autenticado=True
+                )
+            self.assertEqual(status, 404)
+
+        registro_auditoria = "\n".join(logs)
+        self.assertIn("SECURITY event=auth_failure status=401", registro_auditoria)
+        self.assertIn("SECURITY event=access_denied status=401", registro_auditoria)
+        self.assertIn("SECURITY event=unauthorized_operation status=401", registro_auditoria)
+        self.assertIn("SECURITY event=unauthorized_operation status=404", registro_auditoria)
+        self.assertNotIn(email, registro_auditoria)
+        self.assertNotIn(password, registro_auditoria)
+        self.assertNotIn("token-prueba", registro_auditoria)
+
+    def test_audit_records_each_failed_login_including_lockout_attempt(self):
+        logs = []
+
+        def capture_log(_handler, formato, *args):
+            logs.append(formato % args)
+
+        def rejected_login(*_args, **_kwargs):
+            raise HTTPError(
+                "https://supabase.example/auth",
+                400,
+                "invalid credentials",
+                {},
+                io.BytesIO(b"{}")
+            )
+
+        with (
+            patch.object(HandlerSinLogs, "log_message", new=capture_log),
+            patch.object(
+                server,
+                "solicitar_supabase_auth",
+                side_effect=rejected_login
+            )
+        ):
+            statuses = [
+                self.solicitar(
+                    "/api/auth/login",
+                    "POST",
+                    {
+                        "email": "not-for-logs@example.test",
+                        "password": "PasswordNeverLog99!"
+                    }
+                )[0]
+                for _ in range(4)
+            ]
+
+        registro_auditoria = "\n".join(logs)
+        self.assertEqual(statuses, [401, 401, 401, 429])
+        self.assertEqual(
+            registro_auditoria.count("SECURITY event=auth_failure status=401"),
+            4
+        )
+        self.assertIn("SECURITY event=login_rate_limited status=429", registro_auditoria)
+        self.assertNotIn("not-for-logs@example.test", registro_auditoria)
+        self.assertNotIn("PasswordNeverLog99!", registro_auditoria)
+
     def test_post_sets_owner_from_verified_user(self):
         with (
             patch.object(server, "solicitar_supabase_auth", return_value=USER),
