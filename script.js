@@ -4,12 +4,6 @@ const boton = formulario.querySelector("button");
 const estado = document.getElementById("estado");
 const listaGuardadas = document.getElementById("lista-guardadas");
 const sinSugerencias = document.getElementById("sin-sugerencias");
-const estadoAutenticacion = document.getElementById("estado-autenticacion");
-const enlaceLogin = document.getElementById("enlace-login");
-const enlaceRegistro = document.getElementById("enlace-registro");
-const usuarioSesion = document.getElementById("usuario-sesion");
-const botonLogout = document.getElementById("boton-logout");
-let sesionAutenticada = false;
 
 // Obtener la sesión
 sessionStorage.removeItem("access_token");
@@ -34,12 +28,9 @@ function crearSugerencia(dato) {
 
 // Consultar sugerencias globales
 async function cargarSugerencias() {
-<<<<<<< HEAD
 
     boton.disabled = true;
 
-=======
->>>>>>> origin/main
     try {
         const respuesta = await fetch("/api/idiomas");
 
@@ -48,15 +39,11 @@ async function cargarSugerencias() {
         }
 
         const datos = await respuesta.json();
-<<<<<<< HEAD
 
         listaGuardadas.replaceChildren(
             ...datos.sugerencias.map(crearSugerencia)
         );
 
-=======
-        listaGuardadas.replaceChildren(...datos.sugerencias.map(crearSugerencia));
->>>>>>> origin/main
         sinSugerencias.hidden = datos.sugerencias.length > 0;
 
         boton.disabled = !autenticado;
@@ -66,7 +53,6 @@ async function cargarSugerencias() {
                 "Inicia sesión para guardar una sugerencia.";
         }
 
-<<<<<<< HEAD
     } catch {
         estado.textContent =
             "No se pudieron cargar las sugerencias.";
@@ -89,79 +75,6 @@ formulario.addEventListener("submit", async (evento) => {
     const datos = Object.fromEntries(
         new FormData(formulario)
     );
-=======
-        if (idiomasParecidos) {
-            idiomasParecidos.textContent = datos.parecidos.join(", ") +
-                " comparten raíces latinas con el español.";
-        }
-    } catch {
-        estado.textContent = "No se pudo conectar con el servidor local.";
-    }
-}
-
-async function cargarSesion() {
-    try {
-        const respuesta = await fetch("/api/auth/session");
-        if (!respuesta.ok) {
-            throw new Error("Sesión no disponible.");
-        }
-
-        const usuario = await respuesta.json();
-        sesionAutenticada = true;
-        enlaceLogin.hidden = true;
-        enlaceRegistro.hidden = true;
-        usuarioSesion.hidden = false;
-        usuarioSesion.textContent = usuario.email;
-        botonLogout.hidden = false;
-    } catch {
-        sesionAutenticada = false;
-        enlaceLogin.hidden = false;
-        enlaceRegistro.hidden = false;
-        usuarioSesion.hidden = true;
-        botonLogout.hidden = true;
-        estadoAutenticacion.hidden = false;
-        estadoAutenticacion.textContent = "Inicia sesión para guardar sugerencias.";
-    }
-}
-
-botonLogout.addEventListener("click", async () => {
-    botonLogout.disabled = true;
-
-    try {
-        const respuesta = await fetch("/api/auth/logout", { method: "POST" });
-        if (!respuesta.ok) {
-            const sesion = await fetch("/api/auth/session");
-            if (sesion.status === 401) {
-                window.location.assign("/");
-                return;
-            }
-            estadoAutenticacion.hidden = false;
-            estadoAutenticacion.textContent = "No se pudo cerrar la sesión. Inténtalo de nuevo.";
-            return;
-        }
-
-        window.location.assign("/");
-    } catch {
-        estadoAutenticacion.hidden = false;
-        estadoAutenticacion.textContent = "No se pudo conectar con el servidor.";
-    } finally {
-        botonLogout.disabled = false;
-    }
-});
-
-formulario.addEventListener("submit", async (evento) => {
-    evento.preventDefault();
-    boton.disabled = true;
-
-    if (!sesionAutenticada) {
-        estado.textContent = "Inicia sesión antes de guardar una sugerencia.";
-        boton.disabled = false;
-        return;
-    }
-
-    estado.textContent = "Guardando sugerencia…";
-    const datos = Object.fromEntries(new FormData(formulario));
->>>>>>> origin/main
 
     try {
         const respuesta = await fetch("/api/idiomas", {
@@ -171,7 +84,6 @@ formulario.addEventListener("submit", async (evento) => {
             },
             body: JSON.stringify(datos)
         });
-<<<<<<< HEAD
 
         if (respuesta.status === 401) {
             sessionStorage.removeItem("access_token");
@@ -179,8 +91,6 @@ formulario.addEventListener("submit", async (evento) => {
             return;
         }
 
-=======
->>>>>>> origin/main
         const sugerencia = await respuesta.json();
 
         if (!respuesta.ok) {
@@ -203,7 +113,6 @@ formulario.addEventListener("submit", async (evento) => {
         estado.textContent = error.message;
 
     } finally {
-<<<<<<< HEAD
         boton.disabled =
             !autenticado;
     }
@@ -270,12 +179,3 @@ async function actualizarBarra() {
 }
 
 actualizarBarra().then(cargarSugerencias);
-=======
-        boton.disabled = !sesionAutenticada;
-    }
-});
-
-Promise.all([cargarSugerencias(), cargarSesion()]).then(() => {
-    boton.disabled = !sesionAutenticada;
-});
->>>>>>> origin/main
