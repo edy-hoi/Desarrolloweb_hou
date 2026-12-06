@@ -1,6 +1,28 @@
+<<<<<<< HEAD
 
 __pycache__/
 *.pyc
 *.bak
 .env
 .env.*
+=======
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Archivos de Python
+__pycache__/
+*.pyc
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Registros del servidor
+*.log
+
+# Archivos de claves privadas
+*.pem
+*.key
+>>>>>>> origin/main
