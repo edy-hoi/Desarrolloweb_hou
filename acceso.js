@@ -8,7 +8,8 @@ const mensajeRegistro = document.getElementById("mensajeRegistro");
 // Validar contraseña
 function validarClave(password) {
     return {
-        longitud: password.length >= 8,
+        longitud: password.length >= 8 && password.length <= 128,
+        numero: /[0-9]/.test(password),
         mayuscula: /[A-ZÁÉÍÓÚÑ]/.test(password),
         minuscula: /[a-záéíóúñ]/.test(password),
         simbolo: /[#$%&^!@*?+=_-]/.test(password)
@@ -66,6 +67,7 @@ if (registro) {
             "Una letra minúscula"
         );
 
+        actualizarRequisito("numero", requisitos.numero, "Un número");
         actualizarRequisito(
             "simbolo",
             requisitos.simbolo,
@@ -97,14 +99,14 @@ if (registro) {
         mensajeRegistro.textContent = "Creando cuenta...";
 
         try {
-            const resultado = await enviarDatos("/api/registro", {
-                nombre: document.getElementById("nombre").value.trim(),
-                correo: document.getElementById("correo").value.trim(),
-                clave: clave.value
+            const resultado = await enviarDatos("/api/auth/register", {
+                username: document.getElementById("nombre").value.trim(),
+                email: document.getElementById("correo").value.trim(),
+                password: clave.value
             });
 
             mensajeRegistro.classList.add("exito");
-            mensajeRegistro.textContent = resultado.mensaje;
+            mensajeRegistro.textContent = resultado.message;
 
             registro.reset();
 
@@ -131,19 +133,12 @@ if (login) {
         mensaje.textContent = "Iniciando sesión...";
 
         try {
-            const sesion = await enviarDatos("/api/login", {
-                correo: document.getElementById("usuarioLogin").value.trim(),
-                clave: document.getElementById("claveLogin").value
+            const sesion = await enviarDatos("/api/auth/login", {
+                email: document.getElementById("usuarioLogin").value.trim(),
+                password: document.getElementById("claveLogin").value
             });
 
-            if (!sesion.access_token) {
-                throw new Error("No se pudo obtener la sesión.");
-            }
-
-            sessionStorage.setItem(
-                "access_token",
-                sesion.access_token
-            );
+            sessionStorage.removeItem("access_token");
 
             mensaje.textContent = "Sesión iniciada correctamente.";
 

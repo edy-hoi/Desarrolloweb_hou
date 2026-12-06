@@ -6,7 +6,8 @@ const listaGuardadas = document.getElementById("lista-guardadas");
 const sinSugerencias = document.getElementById("sin-sugerencias");
 
 // Obtener la sesión
-const token = sessionStorage.getItem("access_token");
+sessionStorage.removeItem("access_token");
+let autenticado = false;
 
 // Mostrar sugerencias
 function crearSugerencia(dato) {
@@ -45,9 +46,9 @@ async function cargarSugerencias() {
 
         sinSugerencias.hidden = datos.sugerencias.length > 0;
 
-        boton.disabled = !token;
+        boton.disabled = !autenticado;
 
-        if (!token) {
+        if (!autenticado) {
             estado.textContent =
                 "Inicia sesión para guardar una sugerencia.";
         }
@@ -63,7 +64,7 @@ formulario.addEventListener("submit", async (evento) => {
 
     evento.preventDefault();
 
-    if (!token) {
+    if (!autenticado) {
         window.location.href = "/acceso.html";
         return;
     }
@@ -79,8 +80,7 @@ formulario.addEventListener("submit", async (evento) => {
         const respuesta = await fetch("/api/idiomas", {
             method: "POST",
             headers: {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + token
+                "Content-Type": "application/json"
             },
             body: JSON.stringify(datos)
         });
@@ -114,11 +114,11 @@ formulario.addEventListener("submit", async (evento) => {
 
     } finally {
         boton.disabled =
-            !sessionStorage.getItem("access_token");
+            !autenticado;
     }
 });
 
-cargarSugerencias();
+
 
 
 
@@ -127,28 +127,19 @@ async function actualizarBarra() {
 
     const botones = document.getElementById("botones-acceso");
 
-    if (!botones || !token) {
+    if (!botones) {
         return;
     }
 
     try {
-        const respuesta = await fetch("/api/perfil", {
-            headers: {
-                "Authorization": "Bearer " + token
-            }
-        });
-
-        if (respuesta.status === 401) {
-            sessionStorage.removeItem("access_token");
-            window.location.reload();
-            return;
-        }
-
+        const respuesta = await fetch("/api/perfil");
+        if (respuesta.status === 401) return;
         if (!respuesta.ok) {
             return;
         }
 
         const perfil = await respuesta.json();
+        autenticado = true;
 
         const nombre = document.createElement("span");
 
@@ -166,13 +157,7 @@ async function actualizarBarra() {
             salir.disabled = true;
 
             try {
-                const respuesta = await fetch("/api/logout", {
-                    method: "POST",
-                    headers: {
-                        "Authorization": "Bearer " + token
-                    }
-                });
-
+                const respuesta = await fetch("/api/auth/logout", {method: "POST"});
                 if (!respuesta.ok && respuesta.status !== 401) {
                     throw new Error("Error al cerrar sesión.");
                 }
@@ -180,10 +165,10 @@ async function actualizarBarra() {
             } catch (error) {
                 alert("No se pudo confirmar el cierre en Supabase.");
 
-            } finally {
-                sessionStorage.removeItem("access_token");
-                window.location.replace("/");
+                salir.disabled = false;
+                return;
             }
+            window.location.replace("/");
         });
 
         botones.replaceChildren(nombre, salir);
@@ -193,4 +178,4 @@ async function actualizarBarra() {
     }
 }
 
-actualizarBarra();
+actualizarBarra().then(cargarSugerencias);

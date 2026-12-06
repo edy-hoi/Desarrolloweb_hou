@@ -1,5 +1,5 @@
 
-const token = sessionStorage.getItem("access_token");
+sessionStorage.removeItem("access_token");
 
 const misSugerencias = document.getElementById("misSugerencias");
 const mensajeSugerencias = document.getElementById("mensajeSugerencias");
@@ -9,30 +9,11 @@ const seccionEditar = document.getElementById("seccion-editar");
 
 // Cerrar sesión local
 async function cerrarSesion() {
-
-    const sesion = sessionStorage.getItem("access_token");
-
     try {
-        if (sesion) {
-            const respuesta = await fetch("/api/logout", {
-                method: "POST",
-                headers: {
-                    "Authorization": "Bearer " + sesion
-                }
-            });
-
-            if (!respuesta.ok && respuesta.status !== 401) {
-                throw new Error("No se pudo revocar la sesión.");
-            }
-        }
-
-    } catch (error) {
-        alert("Se cerrará la sesión local, pero no se pudo confirmar el cierre en Supabase.");
-
-    } finally {
-        sessionStorage.removeItem("access_token");
+        const respuesta = await fetch("/api/auth/logout", {method: "POST"});
+        if (!respuesta.ok) throw new Error("No se pudo confirmar el cierre.");
         window.location.replace("/acceso.html");
-    }
+    } catch (error) { alert(error.message); }
 }
 
 document.getElementById("cerrarSesion")
@@ -41,15 +22,9 @@ document.getElementById("cerrarSesion")
 // Conexión con el servidor
 async function consultarAPI(ruta, metodo = "GET", datos = null) {
 
-    if (!token) {
-        cerrarSesion();
-        throw new Error("Debes iniciar sesión.");
-    }
-
     const opciones = {
         method: metodo,
         headers: {
-            "Authorization": "Bearer " + token,
             "Content-Type": "application/json"
         }
     };
@@ -61,7 +36,7 @@ async function consultarAPI(ruta, metodo = "GET", datos = null) {
     const respuesta = await fetch(ruta, opciones);
 
     if (respuesta.status === 401) {
-        cerrarSesion();
+        window.location.replace("/acceso.html");
         throw new Error("Tu sesión ha vencido.");
     }
 
@@ -261,7 +236,8 @@ formularioClave.addEventListener("submit", async evento => {
     }
 
     if (
-        nueva.length < 8 ||
+        nueva.length < 8 || nueva.length > 128 ||
+        !/[0-9]/.test(nueva) ||
         !/[A-ZÁÉÍÓÚÑ]/.test(nueva) ||
         !/[a-záéíóúñ]/.test(nueva) ||
         !/[#$%&^!@*?+=_-]/.test(nueva)
@@ -287,7 +263,7 @@ formularioClave.addEventListener("submit", async evento => {
 
         alert(resultado.mensaje + " Inicia sesión nuevamente.");
 
-        cerrarSesion();
+        window.location.replace("/acceso.html");
 
     } catch (error) {
         mensaje.textContent = error.message;
@@ -297,9 +273,5 @@ formularioClave.addEventListener("submit", async evento => {
 });
 
 // Iniciar página
-if (!token) {
-    cerrarSesion();
-} else {
-    cargarPerfil();
-    cargarSugerencias();
-}
+cargarPerfil();
+cargarSugerencias();
