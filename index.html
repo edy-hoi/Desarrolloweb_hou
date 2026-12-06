@@ -10,19 +10,39 @@
 </head>
 
 <body>
-    <header class="barra-superior">
-        <a href="#inicio">Idiomas y tu futuro</a>
-        <div class="botones-acceso">
+<header class="barra-superior">
 
-    <a href="acceso.html" class="boton-iniciar">
-        Iniciar sesión
+    <a href="/" class="nombre-pagina">
+        Idiomas y tu futuro
     </a>
 
-    <a href="registro.html" class="boton-registro">
-        Registrarse
-    </a>
+    <nav class="navegacion" aria-label="Navegación principal">
 
-</div>
+        <a href="/">Inicio</a>
+
+        <a href="#sugerencias-globales">
+            Sugerencias
+        </a>
+
+        <a href="/perfil.html">
+            Mi Perfil
+        </a>
+
+    </nav>
+
+    <div class="botones-acceso" id="botones-acceso">
+
+        <a href="/acceso.html" class="boton-iniciar">
+            Iniciar sesión
+        </a>
+
+        <a href="/registro.html" class="boton-registro">
+            Registrarse
+        </a>
+
+    </div>
+
+</header>
 
     <div class="pagina" id="inicio">
         <aside class="lateral" aria-label="Sección actual">
@@ -43,8 +63,8 @@
                 </figure>
 
                 <div class="informacion">
-                    <section class="sugerencias" aria-labelledby="carrera">
-                        <h2 id="carrera">Idiomas según tu carrera</h2>
+                    <section class="sugerencias" aria-labelledby="titulo-carreras">
+                        <h2 id="titulo-carreras">Idiomas según tu carrera</h2>
                         <p>
                             El inglés es una herramienta útil en muchos campos. Aprender otro idioma
                             también puede ayudarte a ampliar tus oportunidades profesionales y a
@@ -78,7 +98,7 @@
                         </p>
                     </section>
 
-                    <section class="sugerencias-usuarios">
+                    <section class="sugerencias-usuarios" id="sugerencias-globales">
                         <h2>Sugiere un idioma</h2>
 
                         <form id="formulario-sugerencia">

@@ -1,0 +1,141 @@
+
+/* Contenedor del perfil */
+
+.perfil-contenedor {
+    max-width: 950px;
+    margin: 0 auto;
+    padding: 35px 20px;
+}
+
+.perfil-titulo {
+    margin-bottom: 25px;
+}
+
+.perfil-titulo h1 {
+    margin: 0;
+    color: var(--oscuro);
+    font-size: 36px;
+}
+
+.perfil-titulo p {
+    color: var(--secundario);
+}
+
+/* Tarjetas */
+
+.tarjeta-perfil {
+    padding: 28px;
+    margin-bottom: 25px;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(48, 35, 68, 0.06);
+}
+
+/* Formularios */
+
+.tarjeta-perfil form {
+    display: grid;
+    gap: 12px;
+}
+
+.tarjeta-perfil label {
+    color: var(--oscuro);
+    font-weight: bold;
+}
+
+.tarjeta-perfil input,
+.tarjeta-perfil textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #a99abb;
+    border-radius: 8px;
+    background: #faf9fc;
+    color: var(--texto);
+    font: inherit;
+}
+
+.tarjeta-perfil textarea {
+    resize: vertical;
+}
+
+/* Botones */
+
+.tarjeta-perfil button {
+    padding: 12px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--principal);
+    color: white;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.tarjeta-perfil button:hover {
+    filter: brightness(0.9);
+}
+
+.tarjeta-perfil button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Sugerencias personales */
+
+.sugerencia-personal {
+    margin: 15px 0;
+    padding: 20px;
+    background: #f7f4fc;
+    border: 1px solid var(--borde);
+    border-left: 4px solid var(--principal);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.sugerencia-personal h3 {
+    margin-bottom: 10px;
+}
+
+.acciones-sugerencia {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tarjeta-perfil .boton-eliminar {
+    background: #ad293e;
+}
+
+#cancelarEdicion {
+    background: #5b5563;
+}
+
+#mensajeClave,
+#mensajeSugerencias,
+#mensajeEdicion {
+    color: var(--oscuro);
+    overflow-wrap: anywhere;
+}
+
+.navegacion a[aria-current="page"] {
+    border-bottom-color: #cdb5ff;
+}
+
+/* Adaptación a celulares */
+
+@media (max-width: 480px) {
+
+    .perfil-contenedor {
+        padding: 20px 15px;
+    }
+
+    .tarjeta-perfil {
+        padding: 20px;
+    }
+
+    .perfil-titulo h1 {
+        font-size: 28px;
+    }
+}

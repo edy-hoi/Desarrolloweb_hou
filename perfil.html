@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil | Idiomas y tu futuro</title>
+    <link rel="stylesheet" href="front.css">
+    <link rel="stylesheet" href="perfil.css">
+</head>
+
+<body>
+
+    <header class="barra-superior">
+
+        <a href="/" class="nombre-pagina">
+            Idiomas y tu futuro
+        </a>
+
+        <nav class="navegacion" aria-label="Navegación principal">
+            <a href="/">Inicio</a>
+            <a href="/#sugerencias-globales">Sugerencias</a>
+            <a href="/perfil.html" aria-current="page">Mi Perfil</a>
+        </nav>
+
+        <div class="botones-acceso">
+            <button id="cerrarSesion" class="boton-salir">
+                Cerrar sesión
+            </button>
+        </div>
+
+    </header>
+
+    <main class="perfil-contenedor">
+
+        <header class="perfil-titulo">
+            <h1>Mi Perfil</h1>
+            <p>Administra tu cuenta y tus sugerencias personales.</p>
+            <p id="correoPerfil"></p>
+        </header>
+
+        <!-- Cambiar contraseña -->
+
+        <section class="tarjeta-perfil">
+
+            <h2>Cambiar contraseña</h2>
+
+            <form id="formulario-clave">
+
+                <label for="claveActual">
+                    Contraseña actual
+                </label>
+
+                <input type="password"
+                       id="claveActual"
+                       autocomplete="current-password"
+                       required>
+
+                <label for="nuevaClave">
+                    Nueva contraseña
+                </label>
+
+                <input type="password"
+                       id="nuevaClave"
+                       minlength="8"
+                       maxlength="128"
+                       autocomplete="new-password"
+                       required>
+
+                <label for="confirmarClave">
+                    Confirmar nueva contraseña
+                </label>
+
+                <input type="password"
+                       id="confirmarClave"
+                       autocomplete="new-password"
+                       required>
+
+                <p class="nota">
+                    Utiliza al menos 8 caracteres, una mayúscula,
+                    una minúscula y un símbolo especial.
+                </p>
+
+                <button type="submit">
+                    Actualizar contraseña
+                </button>
+
+                <p id="mensajeClave" role="status"></p>
+
+            </form>
+
+        </section>
+
+        <!-- Sugerencias personales -->
+
+        <section class="tarjeta-perfil">
+
+            <h2>Mis sugerencias</h2>
+
+            <p>
+                Aquí puedes consultar, editar y eliminar
+                las sugerencias que has creado.
+            </p>
+
+            <p id="mensajeSugerencias" role="status"></p>
+
+            <div id="misSugerencias"></div>
+
+        </section>
+
+        <!-- Formulario de edición -->
+
+        <section class="tarjeta-perfil" id="seccion-editar" hidden>
+
+            <h2>Editar sugerencia</h2>
+
+            <form id="formulario-editar">
+
+                <input type="hidden" id="editarId">
+
+                <label for="editarCarrera">Carrera</label>
+                <input id="editarCarrera"
+                       maxlength="80" required>
+
+                <label for="editarEspecializacion">
+                    Especialización
+                </label>
+                <input id="editarEspecializacion"
+                       maxlength="100" required>
+
+                <label for="editarIdioma">Idioma</label>
+                <input id="editarIdioma"
+                       maxlength="60" required>
+
+                <label for="editarMotivo">Motivo</label>
+                <textarea id="editarMotivo"
+                          maxlength="300"
+                          rows="4" required></textarea>
+
+                <button type="submit">
+                    Guardar cambios
+                </button>
+
+                <button type="button" id="cancelarEdicion">
+                    Cancelar
+                </button>
+
+                <p id="mensajeEdicion" role="status"></p>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer class="pie">
+        Idiomas y tu futuro
+    </footer>
+
+    <script src="perfil.js"></script>
+
+</body>
+</html>
