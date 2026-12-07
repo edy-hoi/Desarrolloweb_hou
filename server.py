@@ -660,7 +660,10 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             solicitar_supabase_auth(
                 "user",
                 "PUT",
-                {"password": nueva},
+                {
+                    "password": nueva,
+                    "current_password": actual
+                },
                 nuevo_token
             )
 
