@@ -650,20 +650,63 @@ class PaginaIdiomas(BaseHTTPRequestHandler):
             return
         try:
             nuevo_token = comprobacion.get("access_token")
+
             if comprobacion.get("user", {}).get("id") != usuario["id"] or not validar_token(nuevo_token):
                 self.enviar_json(403, {"error": "Identidad no verificada."})
                 return
+
             validar_intento_login(clave_intento, exitoso=True)
-            solicitar_supabase_auth("user", "PUT", {"password": nueva}, nuevo_token)
+
+            solicitar_supabase_auth(
+                "user",
+                "PUT",
+                {"password": nueva},
+                nuevo_token
+            )
+
+        except HTTPError as error:
+            try:
+                detalle = json.loads(error.read().decode("utf-8"))
+                codigo = detalle.get("error_code", "desconocido")
+
+                if not isinstance(codigo, str) or not re.fullmatch(r"[a-zA-Z0-9_]{1,80}", codigo):
+                    codigo = "desconocido"
+
+                self.log_error(
+                    "Cambio de contraseña: HTTP %s, codigo=%s",
+                    error.code, codigo
+                )
+
+            except (ValueError, AttributeError):
+                self.log_error("Error al actualizar contraseña")
+
+            finally:
+                error.close()
+
+            self.enviar_json(400, {
+                "error": "No se pudo actualizar la contraseña."
+            })
+            return
+
         except (URLError, TimeoutError, ValueError, RuntimeError) as error:
             self.error_supabase(error)
             return
+
         try:
-            solicitar_supabase_auth("logout?scope=global", "POST", token=nuevo_token)
+            solicitar_supabase_auth(
+                "logout?scope=global",
+                "POST",
+                token=nuevo_token
+            )
+
         except (URLError, TimeoutError, ValueError, RuntimeError):
             self.registrar_auditoria("logout_unconfirmed", 502)
-        self.enviar_json(200, {"mensaje": "Contraseña actualizada. Inicia sesión nuevamente."}, [("Set-Cookie", self.cookie_sesion_vacia())])
 
+        self.enviar_json(
+            200,
+            {"mensaje": "Contraseña actualizada. Inicia sesión nuevamente."},
+            [("Set-Cookie", self.cookie_sesion_vacia())]
+        )
     def error_supabase(self, error, cabeceras=None):
         detalle = error.code if isinstance(error, HTTPError) else type(error).__name__
         if isinstance(error, HTTPError):
